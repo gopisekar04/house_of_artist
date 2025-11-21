@@ -1,0 +1,275 @@
+.swiper-wrapper{ 
+  display:flex; 
+  align-items: center !important; 
+  height: 40vh;
+  .swiper-slide { 
+    img { 
+      width: 100%;
+      /* height: 100%; */
+      object-fit: fill; 
+    } 
+  } 
+}
+
+/* @media screen and (min-width: 768px) {
+  .swiper-wrapper{ 
+    height: 70vh;
+  }
+} */
+
+ 
+.swiper {
+  overflow: visible;
+  position: relative;
+  --v-offset: 100px;
+  --curve-height: 320px;
+
+  &:before,
+  &:after {
+    content: "";
+    z-index: 99;
+    display: block;
+    background-color: #e9c6dd;
+    width: calc(100vw + 2 * var(--v-offset));
+    height: var(--curve-height);
+    position: absolute;
+    border-radius: 50%;
+    left: calc(-1 * var(--v-offset));
+    right: calc(-1 * var(--v-offset));
+  }
+
+  &:before {
+    top: calc(-0.7 * var(--curve-height));
+    z-index: 99;
+  }
+  &:after {
+    bottom: calc(-0.7 * var(--curve-height));
+  }
+}
+
+@media screen and (max-width: 768px) {
+   .swiper {
+     --curve-height: 100px;
+     padding-top: 60px;
+     padding-bottom: 35px;
+   }
+ }
+
+.wrapper {
+  display: grid;
+  grid-template-rows: 300px;
+  grid-auto-flow: column;
+  grid-gap: 24px;
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+
+  img {
+    scroll-snap-align: center;
+   
+  }
+}
+
+/* nav-control: fill from right corner and arrow color transition */
+.nav-control{
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  color: #0d0628; /* arrow / stroke color */
+  transition: color 280ms cubic-bezier(.22,1,.36,1), background-color 280ms;
+  z-index: 40;
+}
+
+/* background fill element (using ::before) expands from right -> left */
+.nav-control::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0d0628; /* fill color */
+  transform-origin: 100% 50%; /* start from right center (corner-ish) */
+  transform: scaleX(0);
+  transition: transform 360ms cubic-bezier(.22,1,.36,1);
+  z-index: -1;
+}
+
+/* on hover expand fill from right and change arrow color to white */
+.nav-control:hover::before{
+  transform: scaleX(1);
+}
+
+/* arrow (SVG stroke) uses currentColor so changing color affects it */
+.nav-control:hover{
+  color: #fff;
+  border-color: transparent;
+}
+
+/* subtle scale on hover for affordance (optional) */
+.nav-control:hover svg{
+  transform: translateZ(0);
+  transition: transform 220ms cubic-bezier(.22,1,.36,1);
+}
+
+/* respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .nav-control,
+  .nav-control::before,
+  .nav-control svg {
+    transition: none;
+  }
+}
+
+.nav-icon{
+  width: 10px;
+  height: 10px;
+}
+
+@media screen and (min-width: 768px) {
+  .nav-icon{
+    width: 30px;
+    height: 30px;
+  } 
+}
+
+/* MenuSide rising + left-line & underline hover effects */
+
+/* ensure the menu-side list sits above the curve/content */
+.menu-side {
+  pointer-events: auto;
+}
+
+/* base item */
+.menu-item {
+  position: relative;
+  overflow: visible;
+}
+
+.menu-columns {
+  font-size: 2rem;
+  margin-top: 5rem;
+}
+
+/* link base */
+.menu-link {
+  transition: transform 220ms cubic-bezier(.22,1,.36,1), color 180ms;
+  will-change: transform;
+}
+
+/* RISING effect is handled by framer-motion itemVars (y + opacity) */
+
+/* LEFT items: grow a horizontal bar from the left that pushes text right,
+   and an underline that transitions in */
+.menu-item--left {
+  font-size: 2rem;
+  /* reserve a little left space so the growing bar doesn't overlap the viewport */
+}
+
+/* left side line that grows (push effect) */
+.menu-item--left .menu-link {
+  padding-left: 0;
+  transition: padding-left 260ms cubic-bezier(.22,1,.36,1);
+  display: inline-block;
+  position: relative;
+}
+
+/* the horizontal "push" bar (placed absolutely inside the li) */
+.menu-item--left::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%); /* centers line on the text middle */
+  width: 0;
+  height: 0.08em; /* thin line relative to font-size */
+  background: #E9C6DD;
+  transition: width 260ms cubic-bezier(.22,1,.36,1);
+  z-index: 1;
+}
+
+/* remove underline for left items */
+.menu-item--left::after {
+  display: none !important;
+}
+
+/* small top-right index for left menu items */
+.menu-index {
+  margin-top: 10px;
+  position: absolute;
+  right: 0;
+  font-size: 0.625rem; /* super small */
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.66);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transform: translateY(-25%);
+  z-index: 3;
+}
+
+/* ensure the push-line still sits beneath the index */
+.menu-item--left::before {
+  z-index: 1;
+}
+
+/* ensure the link stays above the push-line and index is above everything */
+.menu-item--left .menu-link {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hover state: expand push-line and shift text to the right; underline scales in */
+.menu-item--left:hover::before {
+  width: 8rem; /* how far the line extends from the left; tweak if needed */
+}
+.menu-item--left:hover .menu-link {
+  padding-left: calc(8rem + 1rem); /* create space equal/greater than line width */
+}
+
+/* RIGHT items keep the same rising animation but can receive a simple underline on hover */
+.menu-item--right .menu-link {
+  position: relative;
+}
+.menu-item--right .menu-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  height: 2px;
+  width: 100%;
+  background: #E9C6DD;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(.22,1,.36,1);
+}
+.menu-item--right:hover .menu-link::after {
+  transform: scaleX(1);
+}
+
+/* small-screen adjustments */
+@media screen and (max-width: 768px) {
+
+  .menu-item--left:hover::before {
+    width: 4rem;
+  }
+  .menu-item--left:hover .menu-link {
+    padding-left: calc(4rem + 0.6rem);
+  }
+
+  .menu-side--right{
+    margin-top: 3rem;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .menu-item--left{
+    font-size: 7rem;
+    line-height:1;
+  }
+}
+
+/* small accessibility / reduction for motion */
+@media (prefers-reduced-motion: reduce) {
+  .menu-item--left::before,
+  .menu-item--left::after,
+  .menu-item--right .menu-link::after {
+    transition: none;
+  }
+}
